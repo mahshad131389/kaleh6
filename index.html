@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            background-color: #000;
+            color: white;
+        }
+        
+        #close-button {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(255, 255, 255, 0.3);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            z-index: 10000;
+            display: none;
+            cursor: pointer;
+        }
+        
+        .model-container {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            background-color: #000;
+        }
+        
+        model-viewer {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 24px;
+            z-index: 20;
+        }
+        
+     
+    </style>
+</head>
+<body>
+   
+    
+    <div id="model-container" class="model-container">
+        <model-viewer 
+            src="icecream.glb" 
+            alt="مدل بستنی" 
+            camera-controls 
+            auto-rotate 
+            ar
+            shadow-intensity="1.0"
+            camera-orbit="0deg 75deg 105%"
+            field-of-view="30deg">
+        </model-viewer>
+    </div>
+    
+    <a-scene mindar-image="imageTargetSrc: target.mind;" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+        <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+        <a-entity mindar-image-target="targetIndex: 0">
+            <a-plane position="0 0 0" height="0.552" width="1" rotation="0 0 0" visible="false"></a-plane>
+        </a-entity>
+    </a-scene>
+    
+    <button id="close-button">بستن مدل</button>
+
+    <script>
+        const scene = document.querySelector('a-scene');
+        const modelContainer = document.getElementById('model-container');
+        const closeButton = document.getElementById('close-button');
+        const scanOverlay = document.getElementById('scan-overlay');
+        let targetFound = false;
+        
+        scene.addEventListener('targetFound', event => {
+            console.log("نشانه شناسایی شد");
+            if (!targetFound) {
+                targetFound = true;
+                modelContainer.style.display = 'block';
+                closeButton.style.display = 'block';
+                scanOverlay.style.display = 'none';
+            }
+        });
+        
+        
+        closeButton.addEventListener('click', function() {
+            modelContainer.style.display = 'none';
+            closeButton.style.display = 'none';
+            scanOverlay.style.display = 'flex';
+            targetFound = false; 
+        });
+        
+        scene.addEventListener('loaded', function() {
+            console.log("صحنه بارگذاری شد");
+            scanOverlay.style.display = 'flex';
+        });
+    </script>
+</body>
+</html>
